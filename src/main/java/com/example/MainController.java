@@ -77,6 +77,7 @@ public class MainController {
         );
 
         beolvas();
+
         koltsegTable.setItems(koltsegLista);
     }
 
@@ -86,27 +87,37 @@ public class MainController {
         File file = new File(FILE_NAME);
 
         try (Scanner sc = new Scanner(file, "UTF-8")) {
+
             if (sc.hasNextLine()) {
                 sc.nextLine();
             }
 
             while (sc.hasNextLine()) {
                 String line = sc.nextLine();
-                String[] adatok = line.split(";", -1);
 
-                int id = Integer.parseInt(adatok[0].replace("\uFEFF", ""));
-                String chefname = adatok[1];
-                LocalDate datum = LocalDate.parse(adatok[2]);
-                String kategoria = adatok[3];
-                int osszeg = Integer.parseInt(adatok[4]);
-                String megjegyzes = adatok[5];
+                if (line.trim().isEmpty()) {
+                    continue;
+                }
+
+                String[] adatok = line.split("\t", -1);
+
+                int id = Integer.parseInt(adatok[0].replace("\uFEFF", "").trim());
+                String chefname = adatok[1].trim();
+
+                String datumSzoveg = adatok[2].trim().replace(".", "-");
+                LocalDate datum = LocalDate.parse(datumSzoveg);
+
+                String kategoria = adatok[3].trim();
+                int osszeg = Integer.parseInt(adatok[4].trim());
+                String megjegyzes = adatok[5].trim();
 
                 Koltseg koltseg = new Koltseg(id, chefname, datum, kategoria, osszeg, megjegyzes);
                 koltsegLista.add(koltseg);
             }
 
-        } catch (FileNotFoundException e) {
-            System.out.println("Nem található a fájl: " + FILE_NAME);
+        } catch (Exception e) {
+            System.out.println("Hiba a fájl beolvasásakor!");
+            e.printStackTrace();
         }
     }
 
@@ -151,21 +162,25 @@ public class MainController {
     }
 
     private void fajlbaIr() {
-    try (PrintWriter pw = new PrintWriter(FILE_NAME)) {
-        pw.println("id;chefname;datum;kategoria;osszeg;megjegyzes");
+        try (PrintWriter pw = new PrintWriter(FILE_NAME)) {
 
-        for (Koltseg koltseg : koltsegLista) {
-            pw.printf("%d;%s;%s;%s;%d;%s%n",
-                    koltseg.getId(),
-                    koltseg.getChefname(),
-                    koltseg.getDatum(),
-                    koltseg.getKategoria(),
-                    koltseg.getOsszeg(),
-                    koltseg.getMegjegyzes());
+            pw.println("id\tchefname\tdatum\tkategoria\tosszeg\tmegjegyzes");
+
+            for (Koltseg koltseg : koltsegLista) {
+                String datumSzoveg = koltseg.getDatum().toString().replace("-", ".");
+
+                pw.printf("%d\t%s\t%s\t%s\t%d\t%s%n",
+                        koltseg.getId(),
+                        koltseg.getChefname(),
+                        datumSzoveg,
+                        koltseg.getKategoria(),
+                        koltseg.getOsszeg(),
+                        koltseg.getMegjegyzes());
+            }
+
+        } catch (FileNotFoundException e) {
+            System.out.println("Hiba a fájl írásakor!");
+            e.printStackTrace();
         }
-
-    } catch (FileNotFoundException e) {
-        System.out.println("Hiba a fájl írásakor!");
     }
-}
 }

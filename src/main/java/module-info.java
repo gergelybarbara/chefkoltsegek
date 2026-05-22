@@ -3,6 +3,6 @@ module com.example {
     requires javafx.fxml;
     requires transitive javafx.graphics;
 
-    opens com.example to javafx.fxml;
+    opens com.example to javafx.fxml, javafx.base;
     exports com.example;
 }
